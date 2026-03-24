@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kraft Finans – Idrettsutøvere</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --gold:#f0c040;
+  --gold2:#e8a800;
+  --accent:#4fa3e0;
+  --green:#5ec97e;
+  --red:#f87171;
+  --text:#f0f4ff;
+  --muted:rgba(255,255,255,0.45);
+  --glass:rgba(255,255,255,0.06);
+  --gb:rgba(255,255,255,0.11);
+}
+html,body{height:100%;overflow:hidden;font-family:'Inter',system-ui,sans-serif;color:var(--text);background:#07090f;}
+
+/* ── FIXED SPLIT BACKGROUND ── */
+#bg-mountain{
+  position:fixed;inset:0;z-index:0;
+  background:url('https://images.unsplash.com/photo-1743376272672-c130603a3af2?w=1920&q=80&fit=crop') left center/cover no-repeat;
+  clip-path:polygon(0 0,58% 0,42% 100%,0 100%);
+  transition:clip-path 1.2s cubic-bezier(.77,0,.18,1);
+}
+#bg-stadium{
+  position:fixed;inset:0;z-index:0;
+  background:url('https://images.unsplash.com/photo-1706675780107-7c43cc487928?w=1920&q=80&fit=crop') right center/cover no-repeat;
+  clip-path:polygon(58% 0,100% 0,100% 100%,42% 100%);
+  transition:clip-path 1.2s cubic-bezier(.77,0,.18,1);
+}
+#bg-overlay{
+  position:fixed;inset:0;z-index:1;
+  background:linear-gradient(110deg,rgba(7,9,15,.9) 0%,rgba(7,9,15,.6) 40%,rgba(7,9,15,.6) 60%,rgba(7,9,15,.88) 100%);
+  pointer-events:none;
+}
+/* Orbs */
+.orb{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:2;opacity:.6;}
+.orb1{width:500px;height:500px;left:38%;top:-80px;background:rgba(240,192,64,.07);}
+.orb2{width:350px;height:350px;left:32%;bottom:-60px;background:rgba(7,9,15,.9);}
+
+/* ── TOOLBAR ── */
+#toolbar{
+  position:fixed;top:0;left:0;right:0;z-index:300;
+  background:rgba(7,9,15,.65);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--gb);
+  padding:8px 20px;display:flex;align-items:center;gap:8px;
+}
+.tb-brand{
+  display:flex;align-items:center;gap:8px;
+  font-size:12px;font-weight:800;letter-spacing:.5px;color:rgba(255,255,255,.5);
+  margin-right:auto;
+}
+.tb-dot{width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));}
+.tb-counter{font-size:11px;color:var(--muted);padding:0 8px;}
+.tb-btn{
+  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);
+  color:#fff;font-size:11px;font-weight:500;padding:5px 12px;border-radius:6px;
+  cursor:pointer;transition:background .15s;display:flex;align-items:center;gap:5px;
+}
+.tb-btn:hover{background:rgba(255,255,255,.18);}
+.tb-sep{width:1px;height:18px;background:rgba(255,255,255,.14);margin:0 3px;}
+
+/* ── SLIDES ── */
+.slide-wrapper{position:fixed;inset:0;top:40px;z-index:10;}
+.slide{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  opacity:0;pointer-events:none;
+  transition:opacity .55s ease;
+}
+.slide.active{opacity:1;pointer-events:all;}
+
+/* ── NAV ARROWS ── */
+.nav-arrow{
+  position:fixed;top:50%;transform:translateY(-50%);z-index:290;
+  width:40px;height:40px;border-radius:50%;
+  background:rgba(7,9,15,.5);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.14);color:#fff;
+  font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:background .15s;
+}
+.nav-arrow:hover{background:rgba(255,255,255,.14);}
+#nav-prev{left:14px;}
+#nav-next{right:14px;}
+
+/* ── DOT TABS ── */
+#slide-tabs{
+  position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:300;
+  display:flex;gap:6px;align-items:center;
+  background:rgba(7,9,15,.55);backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.1);border-radius:30px;padding:8px 16px;
+}
+.slide-tab{
+  width:7px;height:7px;border-radius:50%;
+  background:rgba(255,255,255,.25);cursor:pointer;
+  transition:background .2s,width .25s;
+}
+.slide-tab.active{background:#fff;width:22px;border-radius:4px;}
+
+/* ── SHARED LAYOUT HELPERS ── */
+.slide-inner{
+  flex:1;display:flex;align-items:center;justify-content:center;
+  padding:60px 72px 52px;
+}
+.slide-inner.split{justify-content:space-between;gap:56px;}
+.slide-inner.center{flex-direction:column;text-align:center;}
+
+.eyebrow{
+  display:inline-flex;align-items:center;gap:7px;
+  background:rgba(240,192,64,.1);border:1px solid rgba(240,192,64,.25);
+  border-radius:20px;padding:5px 14px;margin-bottom:22px;
+  font-size:10px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);
+}
+h1.big{
+  font-size:clamp(2.6rem,5.5vw,5rem);font-weight:900;line-height:1.04;
+  letter-spacing:-1.5px;margin-bottom:20px;
+}
+h2.slide-title{
+  font-size:clamp(1.8rem,3.5vw,3rem);font-weight:900;line-height:1.08;
+  letter-spacing:-1px;margin-bottom:16px;
+}
+.gold-text{
+  background:linear-gradient(135deg,var(--gold) 0%,#fff 50%,var(--gold) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  background-size:200%;animation:shimmer 4s linear infinite;
+}
+@keyframes shimmer{0%{background-position:0%}100%{background-position:200%}}
+
+.slide-sub{font-size:16px;line-height:1.75;color:rgba(255,255,255,.55);max-width:540px;}
+.slide-sub strong{color:rgba(255,255,255,.85);}
+
+.label{font-size:10px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+
+/* Glass card */
+.glass-card{
+  background:var(--glass);border:1px solid var(--gb);
+  border-radius:18px;padding:28px 30px;
+  backdrop-filter:blur(14px);
+}
+.glass-card.gold-tint{
+  background:linear-gradient(135deg,rgba(240,192,64,.1),rgba(240,192,64,.03));
+  border-color:rgba(240,192,64,.2);
+}
+
+/* Buttons */
+.btn-gold{
+  display:inline-flex;align-items:center;gap:8px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  color:#000;font-size:13px;font-weight:700;padding:12px 24px;border-radius:10px;
+  text-decoration:none;border:none;cursor:pointer;
+  box-shadow:0 4px 20px rgba(240,192,64,.25);transition:transform .2s,box-shadow .2s;
+}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(240,192,64,.35);}
+.btn-ghost{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--glass);border:1px solid var(--gb);
+  color:#fff;font-size:13px;font-weight:600;padding:12px 24px;border-radius:10px;
+  text-decoration:none;cursor:pointer;transition:background .2s;
+}
+.btn-ghost:hover{background:rgba(255,255,255,.12);}
+
+/* ────────────────────────────
+   SLIDE-SPECIFIC
+──────────────────────────── */
+
+/* S1 – Cover */
+#s1 .slide-inner{align-items:flex-end;padding-bottom:80px;}
+#s1 .left{flex:1;}
+#s1 .right{flex-shrink:0;display:flex;flex-direction:column;gap:14px;align-items:flex-end;}
+.hero-float-card{
+  border-radius:16px;padding:22px 26px;backdrop-filter:blur(16px);
+  animation:float 6s ease-in-out infinite;
+}
+.hero-float-card.c1{
+  width:240px;
+  background:linear-gradient(135deg,rgba(240,192,64,.14),rgba(240,192,64,.05));
+  border:1px solid rgba(240,192,64,.22);
+  animation-delay:-1s;
+}
+.hero-float-card.c2{
+  width:220px;
+  background:var(--glass);border:1px solid var(--gb);
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.fcard-label{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.fcard-val{font-size:2.2rem;font-weight:900;line-height:1;color:var(--gold);}
+.fcard-val2{font-size:1.9rem;font-weight:900;line-height:1;color:#fff;}
+.fcard-desc{font-size:11px;color:var(--muted);margin-top:7px;line-height:1.5;}
+
+/* S2 – Statistikk */
+.stat-grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;width:100%;}
+.stat-box{
+  background:var(--glass);border:1px solid var(--gb);border-radius:16px;
+  padding:32px 24px;position:relative;overflow:hidden;
+  transition:border-color .3s;
+}
+.stat-box:hover{border-color:rgba(240,192,64,.3);}
+.stat-box::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--stat-color),transparent);
+  opacity:.6;
+}
+.stat-num{font-size:clamp(2rem,3.5vw,3rem);font-weight:900;line-height:1;margin-bottom:10px;}
+.stat-txt{font-size:12px;color:var(--muted);line-height:1.6;}
+.stat-icon-bg{position:absolute;bottom:-8px;right:8px;font-size:50px;opacity:.06;}
+
+/* S3 – Hvorfor */
+.why-list{display:flex;flex-direction:column;gap:22px;}
+.why-item{display:flex;gap:16px;align-items:flex-start;}
+.why-icon{
+  flex-shrink:0;width:42px;height:42px;border-radius:11px;
+  display:flex;align-items:center;justify-content:center;font-size:17px;
+  background:rgba(240,192,64,.12);color:var(--gold);border:1px solid rgba(240,192,64,.2);
+}
+.why-ttl{font-size:14px;font-weight:700;margin-bottom:4px;}
+.why-txt{font-size:12px;color:var(--muted);line-height:1.6;}
+
+/* S4 – Media / Aftenbladet */
+.media-article{
+  background:linear-gradient(135deg,rgba(240,192,64,.1),rgba(240,192,64,.03));
+  border:1px solid rgba(240,192,64,.22);border-radius:18px;
+  padding:32px;flex:1;
+}
+.media-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(240,192,64,.12);border:1px solid rgba(240,192,64,.25);
+  border-radius:6px;padding:5px 12px;font-size:9px;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;
+}
+.media-quote{
+  font-size:1rem;line-height:1.7;color:rgba(255,255,255,.85);
+  font-style:italic;position:relative;padding-left:16px;
+  border-left:2px solid rgba(240,192,64,.4);margin:16px 0;
+}
+.person-row{display:flex;flex-direction:column;gap:12px;flex:1;}
+.person-item{
+  display:flex;align-items:flex-start;gap:12px;
+  background:var(--glass);border:1px solid var(--gb);border-radius:12px;padding:16px 18px;
+}
+.person-av{
+  flex-shrink:0;width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:800;color:#000;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+}
+.person-name{font-size:13px;font-weight:700;margin-bottom:3px;}
+.person-desc{font-size:11px;color:var(--muted);line-height:1.5;}
+.fact-strip{display:flex;gap:16px;margin-top:16px;}
+.fact-chip{
+  flex:1;background:var(--glass);border:1px solid var(--gb);
+  border-radius:12px;padding:16px;text-align:center;
+}
+.fact-num{font-size:1.6rem;font-weight:900;color:var(--gold);line-height:1;}
+.fact-lbl{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.4;}
+
+/* S5 – Tjenester */
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%;}
+.svc-card{
+  background:var(--glass);border:1px solid var(--gb);border-radius:14px;
+  padding:22px 20px;transition:border-color .25s,transform .25s;
+}
+.svc-card:hover{border-color:rgba(240,192,64,.3);transform:translateY(-3px);}
+.svc-ico{
+  width:40px;height:40px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  margin-bottom:14px;
+}
+.svc-ico.g{background:rgba(240,192,64,.12);color:var(--gold);border:1px solid rgba(240,192,64,.2);}
+.svc-ico.b{background:rgba(79,163,224,.12);color:var(--accent);border:1px solid rgba(79,163,224,.2);}
+.svc-ico.gr{background:rgba(94,201,126,.12);color:var(--green);border:1px solid rgba(94,201,126,.2);}
+.svc-ttl{font-size:14px;font-weight:700;margin-bottom:7px;}
+.svc-txt{font-size:11px;color:var(--muted);line-height:1.65;}
+
+/* S6 – Karriereløp */
+.tl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;width:100%;position:relative;}
+.tl-grid::before{
+  content:'';position:absolute;top:28px;left:12%;right:12%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(240,192,64,.3) 20%,rgba(240,192,64,.3) 80%,transparent);
+}
+.tl-col{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 12px;}
+.tl-dot{
+  width:56px;height:56px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:900;color:#000;
+  box-shadow:0 0 28px rgba(240,192,64,.35);
+  margin-bottom:20px;flex-shrink:0;position:relative;z-index:1;
+}
+.tl-phase{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:8px;}
+.tl-title{font-size:14px;font-weight:700;margin-bottom:8px;}
+.tl-text{font-size:11px;color:var(--muted);line-height:1.6;}
+
+/* S7 – Team */
+.team-grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;width:100%;}
+.team-card{
+  border-radius:16px;overflow:hidden;
+  border:1px solid var(--gb);
+  background:rgba(255,255,255,.04);
+  transition:transform .25s,border-color .25s;
+}
+.team-card:hover{transform:translateY(-5px);border-color:rgba(240,192,64,.3);}
+.team-card.athlete{border-color:rgba(240,192,64,.2);}
+.team-img{
+  width:100%;aspect-ratio:4/5;object-fit:cover;
+  object-position:top center;display:block;
+  filter:brightness(.9) contrast(1.05);
+}
+.team-body{padding:16px 16px 18px;}
+.t-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  background:rgba(240,192,64,.12);border:1px solid rgba(240,192,64,.25);
+  border-radius:20px;padding:2px 9px;font-size:8px;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:7px;
+}
+.t-badge.blue{background:rgba(79,163,224,.12);border-color:rgba(79,163,224,.25);color:var(--accent);}
+.t-name{font-size:13px;font-weight:700;margin-bottom:3px;}
+.t-role{font-size:11px;color:var(--muted);margin-bottom:9px;line-height:1.4;}
+.t-tags{display:flex;flex-wrap:wrap;gap:4px;}
+.t-tag{
+  font-size:9px;padding:2px 8px;border-radius:20px;
+  background:rgba(255,255,255,.06);color:rgba(255,255,255,.38);
+  border:1px solid rgba(255,255,255,.08);
+}
+
+/* S8 – CTA */
+#s8 .slide-inner{flex-direction:column;align-items:center;text-align:center;gap:0;}
+.contact-row{display:flex;gap:40px;justify-content:center;margin-top:48px;}
+.contact-item{text-align:center;}
+.contact-lbl{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.contact-val{font-size:14px;font-weight:600;}
+.contact-sep{width:1px;background:var(--gb);align-self:stretch;}
+
+/* ── ANIMATE IN ── */
+.slide.active .anim{
+  animation:slideUp .6s ease forwards;
+}
+.slide.active .anim.d1{animation-delay:.1s;opacity:0;}
+.slide.active .anim.d2{animation-delay:.2s;opacity:0;}
+.slide.active .anim.d3{animation-delay:.3s;opacity:0;}
+.slide.active .anim.d4{animation-delay:.4s;opacity:0;}
+.slide.active .anim.d5{animation-delay:.5s;opacity:0;}
+.slide.active .anim.d6{animation-delay:.6s;opacity:0;}
+@keyframes slideUp{
+  from{opacity:0;transform:translateY(20px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+/* Dividing line in center */
+.center-line{
+  position:fixed;left:50%;top:0;bottom:0;width:1px;z-index:3;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(240,192,64,.12) 30%,rgba(240,192,64,.12) 70%,transparent);
+}
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND -->
+<div id="bg-mountain"></div>
+<div id="bg-stadium"></div>
+<div id="bg-overlay"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="center-line"></div>
+
+<!-- TOOLBAR -->
+<div id="toolbar">
+  <div class="tb-brand">
+    <div class="tb-dot"></div>
+    KRAFT FINANS – Idrettsutøvere
+  </div>
+  <span class="tb-counter" id="counter">1 / 8</span>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" onclick="go(-1)"><i class="bi bi-chevron-left"></i> Forrige</button>
+  <button class="tb-btn" onclick="go(1)">Neste <i class="bi bi-chevron-right"></i></button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" onclick="toggleFS()"><i class="bi bi-fullscreen" id="fs-icon"></i></button>
+</div>
+
+<!-- NAV ARROWS -->
+<button class="nav-arrow" id="nav-prev" onclick="go(-1)"><i class="bi bi-chevron-left"></i></button>
+<button class="nav-arrow" id="nav-next" onclick="go(1)"><i class="bi bi-chevron-right"></i></button>
+
+<!-- SLIDES -->
+<div class="slide-wrapper">
+
+  <!-- ── S1: FORSIDE ── -->
+  <div class="slide active" id="s1">
+    <div class="slide-inner split" style="align-items:flex-end;padding-bottom:80px;">
+      <div class="left">
+        <div class="eyebrow anim d1"><i class="bi bi-trophy"></i> Kraft Finans &times; Idrettsutøvere</div>
+        <h1 class="big anim d2">
+          <span style="color:#fff;">Vi hjelper deg med å<br>planlegge din fremtid,<br></span>
+          <span class="gold-text">både under og etter<br>karrieren.</span>
+        </h1>
+        <p class="slide-sub anim d3">
+          Spesialisert <strong>investeringsrådgivning for profesjonelle idrettsutøvere</strong> –
+          fra første kontrakt til et trygt liv etter idretten.
+        </p>
+        <div style="display:flex;gap:12px;margin-top:28px;" class="anim d4">
+          <button class="btn-gold" onclick="go(1)"><i class="bi bi-arrow-right-circle"></i> Se presentasjonen</button>
+          <button class="btn-ghost" onclick="goTo(7)"><i class="bi bi-people"></i> Teamet</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="hero-float-card c1 anim d4">
+          <div class="fcard-label">Pensjoneringsalder</div>
+          <div class="fcard-val">35</div>
+          <div class="fcard-desc">De fleste profesjonelle idrettsutøvere avslutter karrieren tiår før normal pensjonsalder.</div>
+        </div>
+        <div class="hero-float-card c2 anim d5">
+          <div class="fcard-label">Porteføljeavkastning</div>
+          <div class="fcard-val2">8–12<span style="font-size:1.1rem;color:var(--muted)"> %</span></div>
+          <div class="fcard-desc">Langsiktig vekst gjennom bredt diversifiserte strategier tilpasset din livssituasjon.</div>
+        </div>
+      </div>
+    </div>
+    <!-- photo credit -->
+    <div style="position:absolute;bottom:24px;right:24px;font-size:9px;color:rgba(255,255,255,.2);">Foto: Lukas Seitz · Alex Simpson / Unsplash</div>
+  </div>
+
+  <!-- ── S2: REALITETEN ── -->
+  <div class="slide" id="s2">
+    <div class="slide-inner" style="flex-direction:column;align-items:flex-start;">
+      <div class="label anim d1">Realiteten</div>
+      <h2 class="slide-title anim d2">Fakta ingen forteller deg<br><span class="gold-text">i garderoben</span></h2>
+      <p class="slide-sub anim d3" style="margin-bottom:36px;">
+        Idrettskarrieren er unik – men finansielt sett er den full av fallgruver. Vi er her for å sikre at du ikke havner i statistikken.
+      </p>
+      <div class="stat-grid-4 anim d3">
+        <div class="stat-box" style="--stat-color:var(--red);">
+          <div class="stat-icon-bg"><i class="bi bi-mortarboard-fill"></i></div>
+          <div class="stat-num" style="color:var(--red);">&lt;2%</div>
+          <div class="stat-txt">av college-utøvere når <strong style="color:rgba(255,255,255,.8);">profesjonelt nivå</strong> – enda færre planlegger for livet etter</div>
+        </div>
+        <div class="stat-box" style="--stat-color:var(--gold);">
+          <div class="stat-icon-bg"><i class="bi bi-calendar-x-fill"></i></div>
+          <div class="stat-num" style="color:var(--gold);">35</div>
+          <div class="stat-txt"><strong style="color:rgba(255,255,255,.8);">Gjennomsnittsalder</strong> for karriereslutt – 30+ år igjen til normal pensjonsalder</div>
+        </div>
+        <div class="stat-box" style="--stat-color:var(--red);">
+          <div class="stat-icon-bg"><i class="bi bi-graph-down-arrow"></i></div>
+          <div class="stat-num" style="color:var(--red);">1 av 6</div>
+          <div class="stat-txt">NFL-spillere erklærer <strong style="color:rgba(255,255,255,.8);">konkurs</strong> innen 12 år etter karriereslutt</div>
+        </div>
+        <div class="stat-box" style="--stat-color:var(--accent);">
+          <div class="stat-icon-bg"><i class="bi bi-book-fill"></i></div>
+          <div class="stat-num" style="color:var(--accent);">65%</div>
+          <div class="stat-txt">av utøvere oppgir at de <strong style="color:rgba(255,255,255,.8);">aldri fikk finansiell opplæring</strong> i løpet av karrieren</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── S3: HVORFOR ── -->
+  <div class="slide" id="s3">
+    <div class="slide-inner split">
+      <div style="flex:1;">
+        <div class="label anim d1">Hvorfor Kraft Finans</div>
+        <h2 class="slide-title anim d2">Vi forstår<br><span class="gold-text">idrettsutøverens<br>verden</span></h2>
+        <p class="slide-sub anim d3">Som uavhengige rådgivere er vi ikke bundet til produkter fra én leverandør. Vi finner løsningene som er best for deg.</p>
+      </div>
+      <div style="flex:1.1;" class="why-list anim d2">
+        <div class="why-item">
+          <div class="why-icon"><i class="bi bi-lightning-charge-fill"></i></div>
+          <div>
+            <div class="why-ttl">Uregelmessige inntekter – strukturerte planer</div>
+            <div class="why-txt">Bonus, sponsorkontrakter og lønnshopp krever en annen tilnærming enn vanlige lønnsmottakere.</div>
+          </div>
+        </div>
+        <div class="why-item">
+          <div class="why-icon"><i class="bi bi-shield-check-fill"></i></div>
+          <div>
+            <div class="why-ttl">Personvern og diskresjon</div>
+            <div class="why-txt">Vi forstår viktigheten av full konfidensialitet rundt din økonomi og dine investeringer.</div>
+          </div>
+        </div>
+        <div class="why-item">
+          <div class="why-icon"><i class="bi bi-arrow-repeat"></i></div>
+          <div>
+            <div class="why-ttl">Rådgivning hele karriereløpet</div>
+            <div class="why-txt">Fra de første profesjonelle kontraktene til et liv etter idretten – vi er med deg og justerer underveis.</div>
+          </div>
+        </div>
+        <div class="why-item">
+          <div class="why-icon"><i class="bi bi-people-fill"></i></div>
+          <div>
+            <div class="why-ttl">Uavhengig og personlig rådgivning</div>
+            <div class="why-txt">Ingen binding til én leverandør. Vi jobber alltid i din interesse – ikke produktselskapenes.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── S4: AFTENBLADET ── -->
+  <div class="slide" id="s4">
+    <div class="slide-inner split" style="align-items:stretch;">
+      <div style="flex:1.1;display:flex;flex-direction:column;" class="anim d1">
+        <div class="label">Som omtalt i media</div>
+        <div class="media-article" style="flex:1;">
+          <div class="media-badge"><i class="bi bi-newspaper"></i> Stavanger Aftenbladet · 18. juli 2022</div>
+          <div style="font-size:1.05rem;font-weight:700;line-height:1.45;margin-bottom:12px;">
+            «Her putter idrettsstjernene pengene sine: Viktig å tenke på livet etter karrieren»
+          </div>
+          <div class="media-quote">
+            DNB har et eget sportskonsept hvor idrettsstjernene har spyttet inn mellom 300 og 500 millioner kroner.
+            SR-Bank og Bjørn Maaseides Kraft Finans har også en rekke kjente sportsprofiler i sin «stall».
+          </div>
+          <div class="media-quote" style="margin-top:8px;">
+            Veton Berisha er opptatt av livet etter fotballkarrieren og velger å la Kraft Finans forvalte deler av hans kapital.
+          </div>
+          <div class="fact-strip" style="margin-top:20px;">
+            <div class="fact-chip">
+              <div class="fact-num">300–500</div>
+              <div class="fact-lbl">mill. kr investert av norske idrettsstjerner</div>
+            </div>
+            <div class="fact-chip">
+              <div class="fact-num" style="color:var(--accent);font-size:1.2rem;">BI-kurs</div>
+              <div class="fact-lbl">Maaseide ga Berisha et semester på BI som julegave</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="flex:.85;display:flex;flex-direction:column;gap:12px;" class="anim d2">
+        <div class="label">Omtalt i artikkelen</div>
+        <div class="person-row">
+          <div class="person-item">
+            <div class="person-av">BM</div>
+            <div>
+              <div class="person-name">Bjørn Maaseide</div>
+              <div class="person-desc">Daglig leder, Kraft Finans – forvalter kapital for en rekke kjente sportsprofiler i Rogaland</div>
+            </div>
+          </div>
+          <div class="person-item">
+            <div class="person-av" style="background:linear-gradient(135deg,var(--accent),#2a7ab5);color:#fff;">ARS</div>
+            <div>
+              <div class="person-name">Alf Rune Svee</div>
+              <div class="person-desc">Kontorleder, Kraft Finans Sandnes – rådgiver for idrettsutøvere i regionen</div>
+            </div>
+          </div>
+          <div class="person-item">
+            <div class="person-av" style="background:linear-gradient(135deg,var(--green),#2a8a45);color:#fff;">VB</div>
+            <div>
+              <div class="person-name">Veton Berisha</div>
+              <div class="person-desc">Profesjonell fotballspiller og Kraft Finans-kunde – lar selskapet forvalte deler av sin kapital</div>
+            </div>
+          </div>
+          <div style="margin-top:auto;padding-top:8px;">
+            <a href="https://www.aftenbladet.no/okonomi/i/x8addj/her-putter-idrettsstjernene-pengene-sine-viktig-aa-tenke-paa-livet-etter-karrieren" target="_blank" style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--gold);text-decoration:none;opacity:.75;transition:opacity .2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.75">
+              Les artikkelen på aftenbladet.no <i class="bi bi-arrow-up-right"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── S5: TJENESTER ── -->
+  <div class="slide" id="s5">
+    <div class="slide-inner" style="flex-direction:column;align-items:flex-start;">
+      <div class="label anim d1">Tjenester</div>
+      <h2 class="slide-title anim d2">Alt du trenger.<br><span class="gold-text">Ingenting du ikke trenger.</span></h2>
+      <div class="svc-grid anim d3" style="margin-top:28px;">
+        <div class="svc-card">
+          <div class="svc-ico g"><i class="bi bi-graph-up-arrow"></i></div>
+          <div class="svc-ttl">Investeringsrådgivning</div>
+          <div class="svc-txt">Skreddersydde porteføljer – aksjer, fond, obligasjoner og alternative investeringer tilpasset din risikoprofil og tidshorisont.</div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-ico b"><i class="bi bi-calculator"></i></div>
+          <div class="svc-ttl">Skatteoptimalisering</div>
+          <div class="svc-txt">Norsk og internasjonal beskatning av idrettsutøvere er kompleks. Vi utnytter alle lovlige muligheter for deg.</div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-ico gr"><i class="bi bi-umbrella"></i></div>
+          <div class="svc-ttl">Pensjon & fremtidsplan</div>
+          <div class="svc-txt">Pensjon starter ikke ved 67. For idrettsutøvere starter det nå. Vi bygger planer som sikrer deg stabil inntekt fra karriereslutt.</div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-ico g"><i class="bi bi-file-earmark-text"></i></div>
+          <div class="svc-ttl">Kontrakt- og lønnsstrategi</div>
+          <div class="svc-txt">Vi hjelper deg å strukturere lønns- og bonuselementer optimalt når du forhandler ny kontrakt.</div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-ico b"><i class="bi bi-house-fill"></i></div>
+          <div class="svc-ttl">Formuesforvaltning</div>
+          <div class="svc-txt">Eiendom, aksjeporteføljer, privat kapital – et helhetlig bilde av din formue og beskyttelse mot nedturer.</div>
+        </div>
+        <div class="svc-card">
+          <div class="svc-ico gr"><i class="bi bi-mortarboard-fill"></i></div>
+          <div class="svc-ttl">Finansiell utdanning</div>
+          <div class="svc-txt">65 % av utøvere fikk aldri finansiell opplæring. Vi endrer det – gjennom rådgivning, kurs og enkle forklaringer.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── S6: KARRIERELØP ── -->
+  <div class="slide" id="s6">
+    <div class="slide-inner" style="flex-direction:column;align-items:flex-start;">
+      <div class="label anim d1">Karriereløpet</div>
+      <h2 class="slide-title anim d2">Vi er med deg<br><span class="gold-text">i alle faser</span></h2>
+      <p class="slide-sub anim d3" style="margin-bottom:44px;">Finansielle behov endrer seg gjennom karrieren. Vår rådgivning tilpasses der du er – og dit du skal.</p>
+      <div class="tl-grid anim d3">
+        <div class="tl-col">
+          <div class="tl-dot">1</div>
+          <div class="tl-phase">Fase 1</div>
+          <div class="tl-title">Tidlig karriere</div>
+          <div class="tl-text">De første profesjonelle kontraktene er et kritisk punkt. Vi etablerer gode vaner og de første investeringene fra dag én.</div>
+        </div>
+        <div class="tl-col">
+          <div class="tl-dot">2</div>
+          <div class="tl-phase">Fase 2</div>
+          <div class="tl-title">Toppkarriere</div>
+          <div class="tl-text">Høye inntekter krever smart struktur. Vi optimaliserer skatten, bygger porteføljen og sikrer at formuen vokser.</div>
+        </div>
+        <div class="tl-col">
+          <div class="tl-dot">3</div>
+          <div class="tl-phase">Fase 3</div>
+          <div class="tl-title">Overgangsfasen</div>
+          <div class="tl-text">Karriereslutt er begynnelsen på noe nytt. Vi planlegger overgangen og sikrer en solid finansiell plattform.</div>
+        </div>
+        <div class="tl-col">
+          <div class="tl-dot">4</div>
+          <div class="tl-phase">Fase 4</div>
+          <div class="tl-title">Livet etter idretten</div>
+          <div class="tl-text">Med riktig planlegging jobber formuen for deg. Bedrift, eiendom eller frihet – vi er fortsatt din rådgiver.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── S7: TEAM ── -->
+  <div class="slide" id="s7">
+    <div class="slide-inner" style="flex-direction:column;align-items:flex-start;">
+      <div class="label anim d1">Teamet</div>
+      <h2 class="slide-title anim d2">Menneskene bak<br><span class="gold-text">rådgivningen</span></h2>
+      <div class="team-grid-4 anim d3" style="margin-top:24px;">
+
+        <!-- Kristoffer -->
+        <div class="team-card">
+          <img class="team-img" src="https://www.vikingfotball.no/nyheter/kristoffer-paulsen-gir-seg-i-viking/_/image/8d317f6b-b044-4e58-ba07-e79651f35e5c:6532af601befb39327f49602c75ec4ef6f16fb49/width-1100/DSC09332%20(2).jpg" alt="Kristoffer Forgaard Paulsen">
+          <div class="team-body">
+            <div class="t-name">Kristoffer Forgaard Paulsen</div>
+            <div class="t-role">Investeringsrådgiver</div>
+            <div class="t-tags">
+              <span class="t-tag">Aksjer</span>
+              <span class="t-tag">Fond</span>
+              <span class="t-tag">Pensjon</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alf Rune -->
+        <div class="team-card">
+          <img class="team-img" src="https://kraftfinans.no/wp-content/uploads/2023/10/Job_1772-281x375.jpg" alt="Alf Rune Svee">
+          <div class="team-body">
+            <div class="t-badge blue"><i class="bi bi-newspaper"></i> Aftenbladet 2022</div>
+            <div class="t-name">Alf Rune Svee</div>
+            <div class="t-role">Kontorleder · Sandnes</div>
+            <div class="t-tags">
+              <span class="t-tag">Formue</span>
+              <span class="t-tag">Skatt</span>
+              <span class="t-tag">Idrettsrådgivning</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bjørn -->
+        <div class="team-card">
+          <img class="team-img" src="https://volleyray.wordpress.com/wp-content/uploads/2014/04/04maaseide4-copy.jpg" alt="Bjørn Maaseide">
+          <div class="team-body">
+            <div class="t-name">Bjørn Maaseide</div>
+            <div class="t-role">Daglig leder / Rådgiver</div>
+            <div class="t-tags">
+              <span class="t-tag">Strategi</span>
+              <span class="t-tag">Kapital</span>
+              <span class="t-tag">Eiendom</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sørloth -->
+        <div class="team-card athlete">
+          <img class="team-img" src="https://img.a.transfermarkt.technology/portrait/big/238407-1716403969.jpg" alt="Alexander Sørloth">
+          <div class="team-body">
+            <div class="t-badge"><i class="bi bi-star-fill"></i> Utøverambassadør</div>
+            <div class="t-name">Alexander Sørloth</div>
+            <div class="t-role">Profesjonell fotballspiller</div>
+            <div class="t-tags">
+              <span class="t-tag" style="color:var(--gold);border-color:rgba(240,192,64,.2);background:rgba(240,192,64,.08);">Internasjonal karriere</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ── S8: KONTAKT ── -->
+  <div class="slide" id="s8">
+    <div class="slide-inner" style="flex-direction:column;align-items:center;text-align:center;">
+      <div class="eyebrow anim d1"><i class="bi bi-envelope"></i> Ta kontakt</div>
+      <h1 class="big anim d2" style="max-width:700px;">
+        <span style="color:#fff;">Klar til å sikre<br></span>
+        <span class="gold-text">din fremtid?</span>
+      </h1>
+      <p class="slide-sub anim d3" style="text-align:center;max-width:500px;">
+        Ta en uforpliktende samtale med oss. Vi går gjennom din situasjon og dine mål – helt kostnadsfritt.
+      </p>
+      <div style="display:flex;gap:14px;margin-top:32px;" class="anim d4">
+        <a href="mailto:post@kraftfinans.no" class="btn-gold"><i class="bi bi-envelope-fill"></i> Send e-post</a>
+        <a href="https://kraftfinans.no" target="_blank" class="btn-ghost"><i class="bi bi-globe"></i> kraftfinans.no</a>
+      </div>
+      <div class="contact-row anim d5">
+        <div class="contact-item">
+          <div class="contact-lbl">E-post</div>
+          <div class="contact-val">post@kraftfinans.no</div>
+        </div>
+        <div class="contact-sep"></div>
+        <div class="contact-item">
+          <div class="contact-lbl">Sted</div>
+          <div class="contact-val">Stavanger / Sandnes</div>
+        </div>
+        <div class="contact-sep"></div>
+        <div class="contact-item">
+          <div class="contact-lbl">Tilgjengelighet</div>
+          <div class="contact-val">Man–Fre, 08–17</div>
+        </div>
+        <div class="contact-sep"></div>
+        <div class="contact-item">
+          <div class="contact-lbl">Regulert av</div>
+          <div class="contact-val">Finanstilsynet</div>
+        </div>
+      </div>
+      <!-- Kraft Finans wordmark -->
+      <div style="margin-top:48px;font-size:11px;font-weight:800;letter-spacing:3px;color:rgba(255,255,255,.15);" class="anim d6">KRAFT FINANS AS</div>
+    </div>
+  </div>
+
+</div><!-- /.slide-wrapper -->
+
+<!-- DOTS -->
+<div id="slide-tabs"></div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const tabs   = document.getElementById('slide-tabs');
+const counter= document.getElementById('counter');
+const total  = slides.length;
+let cur = 0;
+
+// Build dots
+slides.forEach((_,i)=>{
+  const d = document.createElement('div');
+  d.className='slide-tab'+(i===0?' active':'');
+  d.onclick=()=>goTo(i);
+  tabs.appendChild(d);
+});
+
+function goTo(n){
+  slides[cur].classList.remove('active');
+  tabs.children[cur].classList.remove('active');
+  cur = (n+total)%total;
+  slides[cur].classList.add('active');
+  tabs.children[cur].classList.add('active');
+  counter.textContent=(cur+1)+' / '+total;
+  // subtle bg shift – widen mountain on left-leaning slides, stadium on right
+  const ml = [0,2,4,6]; // mountain-focus slides (odd indices)
+  const shift = ml.includes(cur) ? 56 : 60;
+  document.getElementById('bg-mountain').style.clipPath =
+    `polygon(0 0,${shift}% 0,${shift-18}% 100%,0 100%)`;
+  document.getElementById('bg-stadium').style.clipPath =
+    `polygon(${shift}% 0,100% 0,100% 100%,${shift-18}% 100%)`;
+}
+function go(d){goTo(cur+d);}
+function goTo0(n){goTo(n);}
+
+// Keyboard
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' ')go(1);
+  if(e.key==='ArrowLeft')go(-1);
+  if(e.key==='Escape')document.exitFullscreen?.();
+  if(e.key==='f'||e.key==='F')toggleFS();
+});
+
+// Touch/swipe
+let tx=null;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(tx===null)return;
+  const dx=e.changedTouches[0].clientX-tx;
+  if(Math.abs(dx)>50)go(dx<0?1:-1);
+  tx=null;
+});
+
+// Fullscreen
+function toggleFS(){
+  if(!document.fullscreenElement){
+    document.documentElement.requestFullscreen();
+    document.getElementById('fs-icon').className='bi bi-fullscreen-exit';
+  } else {
+    document.exitFullscreen();
+    document.getElementById('fs-icon').className='bi bi-fullscreen';
+  }
+}
+document.addEventListener('fullscreenchange',()=>{
+  document.getElementById('fs-icon').className=
+    document.fullscreenElement?'bi bi-fullscreen-exit':'bi bi-fullscreen';
+});
+
+// Counter arrows show/hide
+document.getElementById('nav-prev').style.display='flex';
+document.getElementById('nav-next').style.display='flex';
+</script>
+</body>
+</html>
